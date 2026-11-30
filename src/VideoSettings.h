@@ -99,6 +99,7 @@ private slots:
     void _configChanged(QVariant value);
 
 private:
+    SettingsFact* _createVideoSourceFact(const QString& factName);
     void _setDefaults();
     void _setForceVideoDecodeList();
 

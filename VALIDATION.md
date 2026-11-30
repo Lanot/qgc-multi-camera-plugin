@@ -41,6 +41,6 @@ exercised by the offscreen UI tests.
 
 The implementation is staged in `artifacts/multi-camera-plugin` because this
 session cannot write the requested sibling directory
-`/home/tolik/Development/ARMY/qgroundcontrol-plugins/multi-camera`. The package is
+`$HOME/Development/Applications/qgroundcontrol/qgroundcontrol/multi-camera`. The package is
 relocatable. After placing it there, follow `README.md` to attach it to the
 desired QGC checkout and configure a separate build directory.

@@ -582,7 +582,9 @@ void VideoManager::_videoSourceChanged()
                 _restartVideo(receiver);
             }
         } else {
-            stopVideo();
+            for (VideoReceiver* receiver : std::as_const(_videoReceivers)) {
+                _stopReceiver(receiver);
+            }
         }
 
         qCDebug(VideoManagerLog) << "New Video Source:" << _videoSettings->videoSource()->rawValue().toString();
@@ -690,15 +692,27 @@ bool VideoManager::_updateVideoUri(VideoReceiver* receiver, const QString& uri)
         return false;
     }
 
-    if ((uri == receiver->uri()) && !receiver->uri().isNull()) {
+    const QString requestedUri = _pendingVideoUris.value(receiver, receiver->uri());
+    if ((uri == requestedUri) && !requestedUri.isNull()) {
         return false;
     }
 
     qCDebug(VideoManagerLog) << "New Video URI" << uri;
 
-    receiver->setUri(uri);
+    if (receiver->started() || _startingReceivers.contains(receiver) || _stoppingReceivers.contains(receiver)) {
+        _pendingVideoUris.insert(receiver, uri);
+    } else {
+        receiver->setUri(uri);
+    }
 
     return true;
+}
+
+void VideoManager::_applyPendingVideoUri(VideoReceiver* receiver)
+{
+    if (_pendingVideoUris.contains(receiver)) {
+        receiver->setUri(_pendingVideoUris.take(receiver));
+    }
 }
 
 bool VideoManager::_updateSettings(VideoReceiver* receiver)
@@ -780,8 +794,7 @@ bool VideoManager::_updateSettings(VideoReceiver* receiver)
         if (UVCReceiver::deviceExists(source)) {
             UVCReceiver::checkPermission();
         } else {
-            qCCritical(VideoManagerLog) << "Video source URI \"" << source
-                                        << "\" is not supported. Please add support!";
+            qCWarning(VideoManagerLog) << "Selected video source is unavailable:" << source;
         }
     }
 
@@ -864,7 +877,11 @@ void VideoManager::_restartVideo(VideoReceiver* receiver)
 
     qCDebug(VideoManagerLog) << "Restart video receiver" << receiver->name();
 
-    if (receiver->started()) {
+    if (_stoppingReceivers.contains(receiver)) {
+        return;
+    }
+
+    if (receiver->started() || _startingReceivers.contains(receiver)) {
         _stopReceiver(receiver);
         // onStopComplete Signal Will Restart It
     } else {
@@ -879,13 +896,20 @@ void VideoManager::_stopReceiver(VideoReceiver* receiver)
         return;
     }
 
-    if (receiver->started()) {
+    if (_startingReceivers.contains(receiver)) {
+        _stopPendingReceivers.insert(receiver);
+        return;
+    }
+
+    if (receiver->started() && !_stoppingReceivers.contains(receiver)) {
+        _stoppingReceivers.insert(receiver);
         receiver->stop();
     }
 }
 
 void VideoManager::stopVideo()
 {
+    _videoStopped = true;
     for (VideoReceiver* receiver : std::as_const(_videoReceivers)) {
         _stopReceiver(receiver);
     }
@@ -928,7 +952,8 @@ void VideoManager::_startReceiver(VideoReceiver* receiver)
         return;
     }
 
-    if (_windowChangingReceivers.contains(receiver)) {
+    if (_videoStopped || _windowChangingReceivers.contains(receiver) || _startingReceivers.contains(receiver) ||
+        _stoppingReceivers.contains(receiver)) {
         return;
     }
 
@@ -942,13 +967,13 @@ void VideoManager::_startReceiver(VideoReceiver* receiver)
         return;
     }
 
-    if (!hasVideo() ||
-        (_activeVehicle && !_activeVehicle->armed() && _videoSettings->disableWhenDisarmed()->rawValue().toBool())) {
+    if (!hasVideo()) {
         return;
     }
     const uint32_t timeout =
         (receiver->uri().startsWith(QStringLiteral("rtsp")) ? _videoSettings->rtspTimeout()->rawValue().toUInt() : 3);
 
+    _startingReceivers.insert(receiver);
     receiver->start(timeout);
 }
 
@@ -982,28 +1007,52 @@ void VideoManager::_initVideoReceiver(VideoReceiver* receiver, QQuickWindow* win
 
     VideoBackend::attachSink(receiver, sink, widget);
 
+    _connectVideoReceiverSignals(receiver);
+    (void) _updateSettings(receiver);
+
+    if (hasVideo()) {
+        _startReceiver(receiver);
+    }
+}
+
+void VideoManager::_connectVideoReceiverSignals(VideoReceiver* receiver)
+{
     (void) connect(receiver, &VideoReceiver::onStartComplete, this, [this, receiver](VideoReceiver::STATUS status) {
         qCDebug(VideoManagerLog) << "Video" << receiver->name() << "Start complete, status:" << status;
+        _startingReceivers.remove(receiver);
+        const bool stopPending = _stopPendingReceivers.remove(receiver);
         switch (status) {
             case VideoReceiver::STATUS_OK:
                 receiver->setStarted(true);
+                if (stopPending || _pendingVideoUris.contains(receiver) || _videoStopped ||
+                    _windowChangingReceivers.contains(receiver) || !hasVideo()) {
+                    _stopReceiver(receiver);
+                    return;
+                }
                 if (receiver->sink()) {
                     receiver->startDecoding(receiver->sink());
                 }
                 break;
             case VideoReceiver::STATUS_INVALID_URL:
             case VideoReceiver::STATUS_INVALID_STATE:
+                if (_pendingVideoUris.contains(receiver)) {
+                    _applyPendingVideoUri(receiver);
+                    QTimer::singleShot(1000, receiver, [this, receiver]() { _startReceiver(receiver); });
+                }
                 break;
             default:
+                _applyPendingVideoUri(receiver);
                 // Rate limit restarts on start failure.
-                QTimer::singleShot(1000, receiver, [this, receiver]() { _restartVideo(receiver); });
+                QTimer::singleShot(1000, receiver, [this, receiver]() { _startReceiver(receiver); });
                 break;
         }
     });
 
     (void) connect(receiver, &VideoReceiver::onStopComplete, this, [this, receiver](VideoReceiver::STATUS status) {
         qCDebug(VideoManagerLog) << "Stop complete" << receiver->name() << receiver->uri() << ", status:" << status;
+        _stoppingReceivers.remove(receiver);
         receiver->setStarted(false);
+        _applyPendingVideoUri(receiver);
         if (status == VideoReceiver::STATUS_INVALID_URL) {
             qCDebug(VideoManagerLog) << "Invalid video URL. Not restarting";
         } else {
@@ -1086,17 +1135,12 @@ void VideoManager::_initVideoReceiver(VideoReceiver* receiver, QQuickWindow* win
 
         (void) _updateAutoStream(receiver);
     });
-
-    (void) _updateSettings(receiver);
-
-    if (hasVideo()) {
-        _startReceiver(receiver);
-    }
 }
 
 void VideoManager::startVideo()
 {
     qCDebug(VideoManagerLog) << "startVideo";
+    _videoStopped = false;
 
     if (!hasVideo()) {
         qCDebug(VideoManagerLog) << "Stream not enabled/configured";

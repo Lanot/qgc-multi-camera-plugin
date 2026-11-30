@@ -35,37 +35,63 @@ entry points. It preserves upstream branding and both firmware plugins.
 
 Install the QGC/Qt/GStreamer build dependencies as for an ordinary QGC build.
 Keep this directory outside the QGC checkout, for example at
-`/home/user_name/qgroundcontrol-plugins/multi-camera`.
+`$HOME/Development/Applications/qgroundcontrol/qgroundcontrol-plugins/multi-camera`.
 
 ```bash
-PLUGIN=/home/user_name/qgroundcontrol-plugins/multi-camera
-QGC=/home/user_name/qgroundcontrol
+PLUGIN="$HOME/Development/Applications/qgroundcontrol-plugins/multi-camera"
+QGC="$HOME/Development/Applications/qgroundcontrol"
+BUILD="$QGC/build-multi-camera"
 
+# Clone QGC
+git clone https://github.com/mavlink/qgroundcontrol.git $QGC 
+
+# Swtich to a necessary git TAG/Release version
 cd $QGC
+
 git fetch --tags
 git switch --detach 5.1.5
 
+# Cleanup previous build if had been built before
+rm -rf $BUILD
+
+# Run custom inject script to add multi-camera plugin on top of the QGC main code
 python3 "$PLUGIN/tools/inject.py" \
     --qgc-source "$QGC" \
-    --build-dir "$QGC/build-multi-camera" \
+    --build-dir "$BUILD" \
     --qt-root "$HOME/Qt/6.11.1/gcc_64" \
-    --tests
+    --build-type Release
 
-cmake --build "$QGC/build-multi-camera" --parallel 8
-ctest --test-dir "$QGC/build-multi-camera" --output-on-failure -R '^MultiCamera'
-ctest --test-dir "$QGC/build-multi-camera" --output-on-failure -L Unit
+# Rebuild
+cmake --build "$BUILD" --parallel 8
+
+"$BUILD/Release/QGroundControl"
 ```
 
-The helper only creates an idempotent `custom-multi-camera` symlink in the QGC
+Custom re-build
+
+```
+cd $QGC
+
+cmake -S . -B build-multi-camera \
+-DCMAKE_BUILD_TYPE=Release \
+-DQGC_BUILD_TESTING=OFF
+
+cmake --build build-multi-camera --parallel 8
+
+#Run:
+./build-multi-camera/Release/QGroundControl
+```
+
+The helper only creates an idempotent `build-multi-camera` symlink in the QGC
 checkout and runs CMake. It refuses to overwrite an existing file, directory,
 or a link belonging to a different plugin. Existing `custom/` content is preserved.
 Extra configure options can be passed as `--cmake-arg=-DNAME=VALUE`.
 For a release build omit `--tests` and pass `--build-type Release`.
 
 Alternatively, create that symlink yourself and configure QGC with
-`-DQGC_CUSTOM_DIR=custom-multi-camera`. To disable the feature, configure a
+`-DQGC_CUSTOM_DIR=build-multi-camera`. To disable the feature, configure a
 separate build with `-DQGC_CUSTOM_DIR=custom-disabled` and remove only the
-`custom-multi-camera` symlink. The QGC source checkout remains usable without
+`build-multi-camera` symlink. The QGC source checkout remains usable without
 the plugin. Do not delete an unrelated `custom/` directory.
 
 ## Use and validation

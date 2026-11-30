@@ -107,18 +107,19 @@ DECLARE_SETTINGSFACT(VideoSettings, disableWhenDisarmed)
 DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, videoSource)
 {
     if (!_videoSourceFact) {
-        _videoSourceFact = _createSettingsFact(videoSourceName);
-        //-- Check for sources no longer available
-        if (!_videoSourceFact->enumValues().contains(_videoSourceFact->rawValue().toString())) {
-            if (_noVideo) {
-                _videoSourceFact->setRawValue(videoSourceNoVideo);
-            } else {
-                _videoSourceFact->setRawValue(videoDisabled);
-            }
-        }
-        connect(_videoSourceFact, &Fact::valueChanged, this, &VideoSettings::_configChanged);
+        _videoSourceFact = _createVideoSourceFact(videoSourceName);
     }
     return _videoSourceFact;
+}
+
+SettingsFact* VideoSettings::_createVideoSourceFact(const QString& factName)
+{
+    SettingsFact* const fact = _createSettingsFact(factName);
+    if (!fact->enumValues().contains(fact->rawValue().toString())) {
+        fact->setRawValue(_noVideo ? videoSourceNoVideo : videoDisabled);
+    }
+    connect(fact, &Fact::valueChanged, this, &VideoSettings::_configChanged);
+    return fact;
 }
 
 DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, forceVideoDecoder)
@@ -368,15 +369,39 @@ void VideoSettings::pruneUnavailableDecoders()
 DECLARE_SETTINGSFACT(VideoSettings, numberOfCameras)
 DECLARE_SETTINGSFACT(VideoSettings, cameraDisplayMode)
 DECLARE_SETTINGSFACT(VideoSettings, transparentVideoBackground)
-DECLARE_SETTINGSFACT(VideoSettings, videoSource2)
+
+DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, videoSource2)
+{
+    if (!_videoSource2Fact) {
+        _videoSource2Fact = _createVideoSourceFact(videoSource2Name);
+    }
+    return _videoSource2Fact;
+}
+
 DECLARE_SETTINGSFACT(VideoSettings, udpUrl2)
 DECLARE_SETTINGSFACT(VideoSettings, tcpUrl2)
 DECLARE_SETTINGSFACT(VideoSettings, rtspUrl2)
-DECLARE_SETTINGSFACT(VideoSettings, videoSource3)
+
+DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, videoSource3)
+{
+    if (!_videoSource3Fact) {
+        _videoSource3Fact = _createVideoSourceFact(videoSource3Name);
+    }
+    return _videoSource3Fact;
+}
+
 DECLARE_SETTINGSFACT(VideoSettings, udpUrl3)
 DECLARE_SETTINGSFACT(VideoSettings, tcpUrl3)
 DECLARE_SETTINGSFACT(VideoSettings, rtspUrl3)
-DECLARE_SETTINGSFACT(VideoSettings, videoSource4)
+
+DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, videoSource4)
+{
+    if (!_videoSource4Fact) {
+        _videoSource4Fact = _createVideoSourceFact(videoSource4Name);
+    }
+    return _videoSource4Fact;
+}
+
 DECLARE_SETTINGSFACT(VideoSettings, udpUrl4)
 DECLARE_SETTINGSFACT(VideoSettings, tcpUrl4)
 DECLARE_SETTINGSFACT(VideoSettings, rtspUrl4)

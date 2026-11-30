@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QtCore/QFuture>
+#include <QtCore/QHash>
 #include <QtCore/QMutex>
 #include <QtCore/QObject>
 #include <QtCore/QPromise>
@@ -45,6 +46,7 @@ class VideoManager : public QObject
     Q_PROPERTY(QString uvcVideoSourceID READ uvcVideoSourceID NOTIFY uvcVideoSourceIDChanged)
 
     friend class VideoManagerInitTest;
+    friend class MultiCameraSettingsTest;
 
 public:
     explicit VideoManager(QObject* parent = nullptr);
@@ -128,16 +130,23 @@ private:
     void _onBackendInitComplete(bool success);
     void _createVideoReceivers();
     void _initVideoReceiver(VideoReceiver* receiver, QQuickWindow* window);
+    void _connectVideoReceiverSignals(VideoReceiver* receiver);
     bool _updateAutoStream(VideoReceiver* receiver);
     bool _updateUVC(VideoReceiver* receiver);
     bool _updateSettings(VideoReceiver* receiver);
     bool _updateVideoUri(VideoReceiver* receiver, const QString& uri);
+    void _applyPendingVideoUri(VideoReceiver* receiver);
     void _restartAllVideos();
     void _restartVideo(VideoReceiver* receiver);
     void _startReceiver(VideoReceiver* receiver);
     void _stopReceiver(VideoReceiver* receiver);
     static void _cleanupOldVideos();
 
+    // A receiver's live URI must survive until its asynchronous stop completes.
+    QHash<VideoReceiver*, QString> _pendingVideoUris;
+    QSet<VideoReceiver*> _startingReceivers;
+    QSet<VideoReceiver*> _stoppingReceivers;
+    QSet<VideoReceiver*> _stopPendingReceivers;
     QSet<VideoReceiver*> _windowChangingReceivers;
     QSet<VideoReceiver*> _streamingReceivers;
     QSet<VideoReceiver*> _recordingReceivers;
@@ -154,6 +163,7 @@ private:
     bool _initialized = false;
     bool _backendDisabledForTests = false;
     bool _fullScreen = false;
+    bool _videoStopped = false;
 
     QAtomicInteger<bool> _decoding = false;
     QAtomicInteger<bool> _recording = false;
