@@ -1,7 +1,5 @@
 <RCC>
     <qresource prefix="/MultiCamera/qml">
-        <file alias="QGroundControl/AppSettings/SettingsPagesModel.qml">res/qml/QGroundControl/AppSettings/SettingsPagesModel.qml</file>
-        <file alias="QGroundControl/AppSettings/VideoSettings.qml">res/qml/QGroundControl/AppSettings/VideoSettings.qml</file>
         <file alias="QGroundControl/Controls/PipView.qml">res/qml/QGroundControl/Controls/PipView.qml</file>
         <file alias="QGroundControl/FlyView/FlightDisplayViewUVC.qml">res/qml/QGroundControl/FlyView/FlightDisplayViewUVC.qml</file>
         <file alias="QGroundControl/FlyView/FlightDisplayViewVideo.qml">res/qml/QGroundControl/FlyView/FlightDisplayViewVideo.qml</file>

@@ -53,6 +53,7 @@ function(multi_camera_inject)
     multi_camera_replace_source(${CMAKE_PROJECT_NAME}
         "${CMAKE_SOURCE_DIR}/src/Settings/SettingsManager.cc" "${shadow}/SettingsManager.cc")
     target_include_directories(${CMAKE_PROJECT_NAME} BEFORE PRIVATE "${plugin}/src")
+    multi_camera_add_settings_resources(${CMAKE_PROJECT_NAME})
 
     if(QGC_BUILD_TESTING)
         include(QGCTest)

@@ -33,17 +33,20 @@ entry points. It preserves upstream branding and both firmware plugins.
 
 ## Configure and build
 
-Install the QGC/Qt/GStreamer build dependencies as for an ordinary QGC build.
-Keep this directory outside the QGC checkout, for example at
-`$HOME/Development/Applications/qgroundcontrol/qgroundcontrol-plugins/multi-camera`.
+Install the ordinary QGC/Qt/GStreamer dependencies. QGC's upstream settings
+code generator still requires Python and Jinja2; this plugin has no Python
+wrapper scripts. Keep the plugin outside the QGC checkout.
+
+For an existing QGC checkout, select the supported tag when needed:
 
 ```bash
 PLUGIN="$HOME/Development/Applications/qgroundcontrol-plugins/multi-camera"
 QGC="$HOME/Development/Applications/qgroundcontrol"
 BUILD="$QGC/build-multi-camera"
+QT="$HOME/Qt/6.11.1/gcc_64"
 
-# Clone QGC
-git clone https://github.com/mavlink/qgroundcontrol.git $QGC 
+# Clone QGC if need
+# git clone https://github.com/mavlink/qgroundcontrol.git $QGC 
 
 # Swtich to a necessary git TAG/Release version
 cd $QGC
@@ -51,48 +54,46 @@ cd $QGC
 git fetch --tags
 git switch --detach 5.1.5
 
-# Cleanup previous build if had been built before
-rm -rf $BUILD
+# Safely attach the plugin and configure QGC through CMake script mode.
+cmake \
+    -DMULTI_CAMERA_QGC_SOURCE_DIR="$QGC" \
+    -DMULTI_CAMERA_BUILD_DIR="$BUILD" \
+    -DMULTI_CAMERA_QT_ROOT="$QT" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DQGC_BUILD_TESTING=OFF \
+    -P "$PLUGIN/CMakeLists.txt"
 
-# Run custom inject script to add multi-camera plugin on top of the QGC main code
-python3 "$PLUGIN/tools/inject.py" \
-    --qgc-source "$QGC" \
-    --build-dir "$BUILD" \
-    --qt-root "$HOME/Qt/6.11.1/gcc_64" \
-    --build-type Release
-
-# Rebuild
 cmake --build "$BUILD" --parallel 8
-
 "$BUILD/Release/QGroundControl"
 ```
 
-Custom re-build
+The bootstrap creates an idempotent `custom-multi-camera` symlink. It refuses to
+replace a conflicting link, file, or directory and preserves unrelated `custom/`
+content. Omit `MULTI_CAMERA_BUILD_DIR` to attach without configuring. Release
+and testing OFF are the bootstrap defaults. To build the application tests, use
+a separate Debug build directory with `-DCMAKE_BUILD_TYPE=Debug` and
+`-DQGC_BUILD_TESTING=ON`.
 
+No generator is forced: an existing build keeps its cached generator. For a new
+build, select one explicitly with `-DCMAKE_GENERATOR=Ninja` if desired. A build
+directory already configured with Unix Makefiles cannot switch to Ninja; use a
+new directory for that change. Additional QGC options can be passed as a CMake
+list, for example `-DMULTI_CAMERA_CMAKE_ARGS="-DQGC_ENABLE_WERROR=ON;-DQGC_USE_CACHE=OFF"`.
+
+Once attached, normal CMake configuration also works:
+
+```bash
+cmake -S "$QGC" -B "$BUILD" \
+    -DQGC_CUSTOM_DIR=custom-multi-camera \
+    -DCMAKE_PREFIX_PATH="$QT" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DQGC_BUILD_TESTING=OFF
+cmake --build "$BUILD" --parallel 8
 ```
-cd $QGC
 
-cmake -S . -B build-multi-camera \
--DCMAKE_BUILD_TYPE=Release \
--DQGC_BUILD_TESTING=OFF
-
-cmake --build build-multi-camera --parallel 8
-
-#Run:
-./build-multi-camera/Release/QGroundControl
-```
-
-The helper only creates an idempotent `build-multi-camera` symlink in the QGC
-checkout and runs CMake. It refuses to overwrite an existing file, directory,
-or a link belonging to a different plugin. Existing `custom/` content is preserved.
-Extra configure options can be passed as `--cmake-arg=-DNAME=VALUE`.
-For a release build omit `--tests` and pass `--build-type Release`.
-
-Alternatively, create that symlink yourself and configure QGC with
-`-DQGC_CUSTOM_DIR=build-multi-camera`. To disable the feature, configure a
-separate build with `-DQGC_CUSTOM_DIR=custom-disabled` and remove only the
-`build-multi-camera` symlink. The QGC source checkout remains usable without
-the plugin. Do not delete an unrelated `custom/` directory.
+To disable the plugin, configure a separate build with
+`-DQGC_CUSTOM_DIR=custom-disabled`. Remove only the `custom-multi-camera` symlink
+if no longer needed; do not delete an unrelated `custom/` directory.
 
 ## Use and validation
 
@@ -103,11 +104,24 @@ the previews. Desktop camera buttons detach and dock individual views.
 
 The extracted tests cover Fact metadata, independent persisted connections,
 settings navigation and visibility, receiver output discovery, resizing, and
-detachable camera windows. The Python helper test runs without Qt:
+detachable camera windows. With a Debug/test build, run the plugin suites with:
 
 ```bash
-python3 -m unittest discover -s tests -p 'test_*.py'
+ctest --test-dir "$BUILD" --output-on-failure -R '^MultiCamera'
 ```
+
+The CMake bootstrap, compatibility, regeneration, and resource tests can also run
+without compiling the full QGC application:
+
+```bash
+cmake -S "$PLUGIN/tests/cmake" -B "$PLUGIN/build-cmake-tests" \
+    -DMULTI_CAMERA_QGC_SOURCE_DIR="$QGC" \
+    -DCMAKE_PREFIX_PATH="$HOME/Qt/6.11.1/gcc_64"
+ctest --test-dir "$PLUGIN/build-cmake-tests" --output-on-failure
+```
+
+Omit `MULTI_CAMERA_QGC_SOURCE_DIR` to run just the bootstrap and compatibility
+checks without Qt or a QGC checkout.
 
 Live streams and graphics-context transfers still require desktop testing with
 your actual cameras; offscreen UI tests do not exercise the hardware decoder.
@@ -117,11 +131,15 @@ metadata, and unrelated schema edits are excluded.
 ## Maintenance and licensing
 
 `src/` and the QML overrides carry the extracted feature implementation. Editable
-settings definitions are in `res/json`; their generated pages are committed under
-`res/qml`. Regenerate them after changing those definitions:
+settings definitions are in `res/json`. CMake generates their QML pages under the
+build directory and embeds them at the existing resource URLs. Changes to JSON
+inputs, upstream generators, or Jinja templates trigger regeneration during the
+next build. Generated settings QML is not stored in the plugin source tree.
+
+No manual regeneration step is needed:
 
 ```bash
-python3 tools/regenerate_settings.py --qgc-source /path/to/qgroundcontrol
+cmake --build "$BUILD" --parallel 8
 ```
 
 `compatibility.json` records the upstream and fork provenance and accepted native

@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.25)
+project(MultiCameraSettingsFixture LANGUAGES CXX)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+include("@isolated_plugin@/cmake/Settings.cmake")
+multi_camera_add_settings("@isolated_plugin@" "@MULTI_CAMERA_QGC_SOURCE@")
+add_executable(settings_resource_probe "@CMAKE_CURRENT_LIST_DIR@/SettingsResourceProbe.cc")
+target_link_libraries(settings_resource_probe PRIVATE Qt6::Core)
+multi_camera_add_settings_resources(settings_resource_probe)
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/probe-path-$<CONFIG>.txt"
+    CONTENT "$<TARGET_FILE:settings_resource_probe>")

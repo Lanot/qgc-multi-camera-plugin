@@ -1,5 +1,28 @@
 # Validation — 2026-11-30
 
+## CMake workflow migration
+
+The plugin's Python setup/regeneration wrappers were replaced by CMake script
+mode and build rules. QGC's upstream Python/Jinja2 generator is still used.
+
+| Check | Result |
+| --- | --- |
+| CMake bootstrap and conflict protection | Passed: idempotence, paths with spaces, generator reuse, option forwarding, conflicting links/files/directories, and invalid source paths |
+| Compatibility guard | Passed: both known hashes accepted; unreviewed content rejected without source edits |
+| Settings generation and Qt resource probe | Passed: generated QML was compiled into a Qt resource and opened at both existing overlay URLs |
+| Incremental generation | Passed: unchanged inputs do not regenerate; edited JSON and missing outputs trigger generation |
+| Deferred QGC integration fixture | Passed with testing OFF and ON: native replacements, generated-resource dependency, and CMake test registration |
+| Generated settings compared with previous committed pages | Both files byte-for-byte identical |
+| New CMake CTest suites | 4/4 passed |
+| New resource probe C++ formatting | Passed with clang-format 22.1.5 |
+
+These tests configure a representative QGC application target and build a small
+Qt 6.11.1 resource probe. The full QGC application and live camera streams were
+not rebuilt or exercised for this CMake migration. The earlier application
+validation below is historical.
+
+## Earlier application validation
+
 Built with the plugin injected into a clean source snapshot of upstream commit
 `3a67d31f0` (the revision before the fork's three multi-camera commits). This
 checks that the package supplies the feature independently of the existing fork.
@@ -39,8 +62,3 @@ Tests used isolated, writable XDG configuration/data/cache directories. Real
 camera decoding and graphics-context transitions with live video were not
 exercised by the offscreen UI tests.
 
-The implementation is staged in `artifacts/multi-camera-plugin` because this
-session cannot write the requested sibling directory
-`$HOME/Development/Applications/qgroundcontrol/qgroundcontrol/multi-camera`. The package is
-relocatable. After placing it there, follow `README.md` to attach it to the
-desired QGC checkout and configure a separate build directory.
