@@ -1,0 +1,106 @@
+{
+  "upstream_commit": "3a67d31f0c36bf3fe38ec52970d250a89d0aaf67",
+  "feature_commit": "1310a797ce262aca64e5048b04a3eee8d09d7824",
+  "files": {
+    "src/Settings/VideoSettings.h": {
+      "upstream_sha256": "99071ec087c80da6a2442bae62a4a4f5725bc3f0b59954ac22fc80c511c4aeeb",
+      "fork_sha256": "3373cbe78a25cc8237f9d1ca478f956415c91037d072edc5e7c643c09773c720"
+    },
+    "src/Settings/VideoSettings.cc": {
+      "upstream_sha256": "ac851cb09e9ec48c290848aea9da4a897f0eda6c07d611e50799be678d3d5680",
+      "fork_sha256": "52490ea6cf875cc403d22fe753a1bc40521a5ed5b67f98ab5afd341f60840150"
+    },
+    "src/VideoManager/VideoManager.h": {
+      "upstream_sha256": "8632a68e223ada20baa107961389e8acdabd0ae0b714a40febc555685fdcaac5",
+      "fork_sha256": "733821251d52991d55e71d063088741c4301a7b35b77cad8207b68667e3b5773"
+    },
+    "src/VideoManager/VideoManager.cc": {
+      "upstream_sha256": "cbc3d42967b1bb177235b2385a767b4da04cead5a8f7d79e50c49cf7a5cb6364",
+      "fork_sha256": "8738e8fdcf45796c5c5a4c46d32359cb86841c06c2b474cad8fb07c8e69a8a32"
+    },
+    "src/FlyView/FlightDisplayViewVideo.qml": {
+      "upstream_sha256": "a3c8e5fd8932c1dbe2cb100269a749b4bbdb5ff6f602b1ff27645a841c9eeedd",
+      "fork_sha256": "5b3c5412a49ab695d5e9982a8771b81812ff64ab27444ca3eb20f2bfc198c835"
+    },
+    "src/FlyView/FlightDisplayViewVideoOutput.qml": {
+      "upstream_sha256": "1ce899c2247563bacd225f44948c8fe09cfb1ecba99c9901ed76ba692e43a726",
+      "fork_sha256": "6a72d7eb28c94fadcac7027f7421e97f222ef726bdf0d70960f7084fa8050403"
+    },
+    "src/FlyView/FlightDisplayViewUVC.qml": {
+      "upstream_sha256": "a6b156d0920a346fdbce0099efc0b9a4c1f38dfd82a09e1158f00197c56a0646",
+      "fork_sha256": "c6e19f6e29fabd22d5bbb9b8f670a02a19bebeb5d0f257e56b762aca5b2f0f55"
+    },
+    "src/FlyView/FlyViewVideo.qml": {
+      "upstream_sha256": "e8ebfaa1f28fdb8363ffb3315bb55ad5cc42de687eddd563c554a2ef92e0600a",
+      "fork_sha256": "06245539451bb7a5eaec239a932c6fbda2783c1765b2c9ed56fda23db2a1beb6"
+    },
+    "src/FlyView/FlyView.qml": {
+      "upstream_sha256": "11f40912a9375c8012dd27d0d9d088b9af7b111dca031c6689ed74bd63781434",
+      "fork_sha256": "022ea6ff8e370fced531fdaf6c5118b37f073fa02e859c8ba4ebe1a3800d4388"
+    },
+    "src/QmlControls/PipView.qml": {
+      "upstream_sha256": "80e0bd119204d9b701b35f66c0c9033d0add7c352314561aaee58cadcc2c6dd3",
+      "fork_sha256": "9a6400aa70ce55b947180c2226a0d9349002fd979d864e15682eec8f12572f57"
+    },
+    "src/Settings/Video.SettingsGroup.json": {
+      "upstream_sha256": "cad1a4053dfe61fd21ef5ef8f2a876bae79393d9172d916c70ff2ec41ab73d82",
+      "fork_sha256": "a12d479e3a83b6363c118e382963fd881fe7d8123b21da4bc61ff226ed67f724"
+    },
+    "src/AppSettings/pages/Video.SettingsUI.json": {
+      "upstream_sha256": "b0260a74372921ca6d8513579c218f70a7d9d9e8721c3509e99969128e01a4fe",
+      "fork_sha256": "9f1af1f09b659ebf07c15a7dc429ef8a06004087bf3100327dc3186bb9f542b9"
+    },
+    "src/AppSettings/pages/SettingsPages.json": {
+      "upstream_sha256": "97fa667187e36e9e1a4c6e52074106db2d386b045a99b7a8c2784f9831431342",
+      "fork_sha256": "6f60ef75da4c826c0b19e2e9fa57e69b253fd77a3ae7108039b6668d1be96d1f"
+    },
+    "src/AppSettings/pages/ADSBVehicleManager.SettingsUI.json": {
+      "upstream_sha256": "25aaf299f966b6a38639f9bdbe091f461b279c6497b4b5a9e59a400e7acb0b7f",
+      "fork_sha256": "25aaf299f966b6a38639f9bdbe091f461b279c6497b4b5a9e59a400e7acb0b7f"
+    },
+    "src/AppSettings/pages/CommLinks.SettingsUI.json": {
+      "upstream_sha256": "af2db5dd10a6ee40d5bfb5a75d18975a36df06ce1cedf423480e4a7685983888",
+      "fork_sha256": "af2db5dd10a6ee40d5bfb5a75d18975a36df06ce1cedf423480e4a7685983888"
+    },
+    "src/AppSettings/pages/FlyView.SettingsUI.json": {
+      "upstream_sha256": "dd69e024e7de0eb4c9db2df9dd010b6e110bacd5459ce08cecedce97c2d9ca7c",
+      "fork_sha256": "dd69e024e7de0eb4c9db2df9dd010b6e110bacd5459ce08cecedce97c2d9ca7c"
+    },
+    "src/AppSettings/pages/General.SettingsUI.json": {
+      "upstream_sha256": "83d14b7fe0fe1d46706e3873abc8b40a270abd910d01310d4a5782963ff420cc",
+      "fork_sha256": "83d14b7fe0fe1d46706e3873abc8b40a270abd910d01310d4a5782963ff420cc"
+    },
+    "src/AppSettings/pages/Logging.SettingsUI.json": {
+      "upstream_sha256": "74f46897093aa841f58956a1511387a197545070acc8b2e6d272b9cca6212ecb",
+      "fork_sha256": "74f46897093aa841f58956a1511387a197545070acc8b2e6d272b9cca6212ecb"
+    },
+    "src/AppSettings/pages/Maps.SettingsUI.json": {
+      "upstream_sha256": "9ba81ffd5aad6088a741885c5c76cf3ef7b7ac27908839735b4a0049d316b51f",
+      "fork_sha256": "9ba81ffd5aad6088a741885c5c76cf3ef7b7ac27908839735b4a0049d316b51f"
+    },
+    "src/AppSettings/pages/NTRIP.SettingsUI.json": {
+      "upstream_sha256": "c2646105dd3fd3987bc437841d75e44da3e62e5e84b326e44ec4c438885f4860",
+      "fork_sha256": "c2646105dd3fd3987bc437841d75e44da3e62e5e84b326e44ec4c438885f4860"
+    },
+    "src/AppSettings/pages/PX4LogTransfer.SettingsUI.json": {
+      "upstream_sha256": "8f1ca57e727eea589c55a6d8b4b783992ebee084c6a88e24414e2c2b0c55a0e3",
+      "fork_sha256": "8f1ca57e727eea589c55a6d8b4b783992ebee084c6a88e24414e2c2b0c55a0e3"
+    },
+    "src/AppSettings/pages/PlanView.SettingsUI.json": {
+      "upstream_sha256": "ff8ce5059764c5af1b777c33fce3ab2f9e09865d75b15bf9a29af8d48e2ca0d5",
+      "fork_sha256": "ff8ce5059764c5af1b777c33fce3ab2f9e09865d75b15bf9a29af8d48e2ca0d5"
+    },
+    "src/AppSettings/pages/RemoteID.SettingsUI.json": {
+      "upstream_sha256": "8fbe76369f915719c6c31cbb9f24df9b75f8890aa542763dc50b5742fa106a1e",
+      "fork_sha256": "8fbe76369f915719c6c31cbb9f24df9b75f8890aa542763dc50b5742fa106a1e"
+    },
+    "src/AppSettings/pages/Telemetry.SettingsUI.json": {
+      "upstream_sha256": "fbb0d68b17855fca1d8d4578ed73ff83497984b7aaac0c8f47bf93d3b6e6f6a1",
+      "fork_sha256": "fbb0d68b17855fca1d8d4578ed73ff83497984b7aaac0c8f47bf93d3b6e6f6a1"
+    },
+    "src/AppSettings/pages/Viewer3D.SettingsUI.json": {
+      "upstream_sha256": "975321be3de445b7a71448d0be8347de24daa9dc117c7eadc64dbdd5f4b994d6",
+      "fork_sha256": "975321be3de445b7a71448d0be8347de24daa9dc117c7eadc64dbdd5f4b994d6"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+<RCC>
+    <qresource prefix="/MultiCamera/qml">
+        <file alias="QGroundControl/AppSettings/SettingsPagesModel.qml">res/qml/QGroundControl/AppSettings/SettingsPagesModel.qml</file>
+        <file alias="QGroundControl/AppSettings/VideoSettings.qml">res/qml/QGroundControl/AppSettings/VideoSettings.qml</file>
+        <file alias="QGroundControl/Controls/PipView.qml">res/qml/QGroundControl/Controls/PipView.qml</file>
+        <file alias="QGroundControl/FlyView/FlightDisplayViewUVC.qml">res/qml/QGroundControl/FlyView/FlightDisplayViewUVC.qml</file>
+        <file alias="QGroundControl/FlyView/FlightDisplayViewVideo.qml">res/qml/QGroundControl/FlyView/FlightDisplayViewVideo.qml</file>
+        <file alias="QGroundControl/FlyView/FlightDisplayViewVideoOutput.qml">res/qml/QGroundControl/FlyView/FlightDisplayViewVideoOutput.qml</file>
+        <file alias="QGroundControl/FlyView/FlyView.qml">res/qml/QGroundControl/FlyView/FlyView.qml</file>
+        <file alias="QGroundControl/FlyView/FlyViewVideo.qml">res/qml/QGroundControl/FlyView/FlyViewVideo.qml</file>
+    </qresource>
+    <qresource prefix="/json">
+        <file alias="MultiCameraVideo.SettingsGroup.json">res/json/MultiCameraVideo.SettingsGroup.json</file>
+    </qresource>
+    <qresource prefix="/res">
+        <file alias="camera-dock.svg">res/icons/camera-dock.svg</file>
+        <file alias="camera-undock.svg">res/icons/camera-undock.svg</file>
+    </qresource>
+</RCC>

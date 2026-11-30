@@ -1,0 +1,32 @@
+#pragma once
+
+#include "QmlUITestBase.h"
+
+/// UI smoke test that loads MainWindow and navigates through all top-level views.
+///
+/// Clicks through each view accessible from the Q-icon menu (Fly, Plan, Analyze,
+/// Configure, Settings) and then through every settings page, verifying no QML
+/// errors or warnings occur during navigation.
+class MultiCameraViewsTest : public QmlUITestBase
+{
+    Q_OBJECT
+
+public:
+    MultiCameraViewsTest() = default;
+
+private slots:
+    void _testNavigateViews();
+    void _testCameraVideoOutputsDiscoverable();
+    void _testCameraLayoutAndWindows();
+    void _testSettingsSectionVisibility();
+    void _testSettingsHiddenSectionAfterPageSwitch();
+    void _testSettingsSelectedSectionHidden();
+    void _testSettingsPageUnavailableFallback();
+    void _testSettingsSearchExcludesHiddenSections();
+    void _testSettingsDividerVisibility();
+    void _testVehicleConfigDividersNoVehicle();
+    void _testDiscoveredCameraReceiverSettingsVisible();
+
+private:
+    QQuickItem* _clickSettingsButton(const QString& pageName);
+};
